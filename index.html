@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPA Приложение</title>
+    <style>
+      body {
+    margin: 0;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+    background-color: #f5f5f5;
+}
+
+.app {
+    max-width: 800px;
+    margin: 0 auto;
+    background-color: white;
+    padding: 20px;
+}
+
+nav {
+    margin-bottom: 20px;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+}
+
+.nav-link {
+    display: inline-block;
+    padding: 8px 16px;
+    margin-right: 10px;
+    text-decoration: none;
+    color: #333;
+    background-color: #eee;
+    border: 1px solid #ccc;
+}
+
+.nav-link.active {
+    background-color: #ddd;
+}
+
+#content {
+    min-height: 300px;
+    padding: 20px;
+    border: 1px solid #ddd;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>Моё SPA Приложение</h1>
+            <div class="subtitle">Одностраничное приложение с использованием History API</div>
+        </header>
+        
+        <nav>
+            <ul class="nav-list">
+                <li><a href="#home" class="nav-link active" data-page="home">Главная</a></li>
+                <li><a href="#about" class="nav-link" data-page="about">О нас</a></li>
+                <li><a href="#contacts" class="nav-link" data-page="contacts">Контакты</a></li>
+                <li><a href="#services" class="nav-link" data-page="services">Услуги</a></li>
+                <li><a href="#blog" class="nav-link" data-page="blog">Блог</a></li>
+            </ul>
+        </nav>
+        
+        <main class="content-area">
+            <div id="page-content" class="page-content">
+              
+            </div>
+            
+            <div class="browser-controls">
+                <button id="back-btn" class="browser-btn">← Назад</button>
+                <button id="forward-btn" class="browser-btn">Вперёд →</button>
+            </div>
+            
+            <div class="history-info">
+                <p><strong>История переходов:</strong> <span id="history-count">0</span> записей в истории</p>
+                <p><strong>Текущий URL:</strong> <span id="current-url">/</span></p>
+            </div>
+        </main>
+        
+        <footer>
+            <p>SPA Приложение &copy; 2023 | Использует History API для навигации без перезагрузки страницы</p>
+        </footer>
+    </div>
+
+    <script>
+       
+        const pages = {
+            home: {
+                title: "Главная страница",
+                content: `
+                    <h2>Добро пожаловать на главную страницу!</h2>
+                    <div class="content-text">
+                        <p>Это одностраничное приложение (SPA), созданное с использованием чистого JavaScript и History API.</p>
+                        <p>Вы можете переключаться между "страницами" без перезагрузки всего приложения. При навигации меняется URL в адресной строке браузера, и вы можете использовать кнопки "Назад/Вперёд" для перемещения по истории.</p>
+                        <p>Попробуйте перейти на другие страницы с помощью навигационного меню выше, а затем используйте кнопки браузера для возврата.</p>
+                        <p>История переходов сохраняется, и вы всегда можете вернуться к предыдущим страницам.</p>
+                    </div>
+                `
+            },
+            about: {
+                title: "О нашей компании",
+                content: `
+                    <h2>О нас</h2>
+                    <div class="content-text">
+                        <p>Мы - команда энтузиастов, создающих современные веб-приложения с использованием передовых технологий.</p>
+                        <p>Наша миссия - делать веб-разработку доступной и понятной для всех.</p>
+                        <p>Этот проект демонстрирует возможности одностраничных приложений (SPA) и работу с History API для навигации без перезагрузки страницы.</p>
+                        <p>Мы верим, что будущее веб-приложений за SPA, которые обеспечивают плавный пользовательский опыт, сравнимый с нативными приложениями.</p>
+                    </div>
+                `
+            },
+            contacts: {
+                title: "Наши контакты",
+                content: `
+                    <h2>Контакты</h2>
+                    <div class="content-text">
+                        <p>Свяжитесь с нами любым удобным способом:</p>
+                        
+                        <div class="contact-info">
+                            <div class="contact-item">
+                                <div class="contact-icon">@</div>
+                                <div>
+                                    <strong>Email:</strong> info@example.com
+                                </div>
+                            </div>
+                            <div class="contact-item">
+                                <div class="contact-icon">📞</div>
+                                <div>
+                                    <strong>Телефон:</strong> +7 (999) 123-45-67
+                                </div>
+                            </div>
+                            <div class="contact-item">
+                                <div class="contact-icon">📍</div>
+                                <div>
+                                    <strong>Адрес:</strong> Москва, ул. Примерная, д. 10
+                                </div>
+                            </div>
+                            <div class="contact-item">
+                                <div class="contact-icon">🕒</div>
+                                <div>
+                                    <strong>Часы работы:</strong> Пн-Пт, 9:00-18:00
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            services: {
+                title: "Наши услуги",
+                content: `
+                    <h2>Услуги</h2>
+                    <div class="content-text">
+                        <p>Мы предоставляем широкий спектр услуг в области веб-разработки:</p>
+                        
+                        <ul style="padding-left: 20px; margin-bottom: 20px;">
+                            <li>Разработка одностраничных приложений (SPA)</li>
+                            <li>Создание адаптивных веб-сайтов</li>
+                            <li>Интеграция с внешними API</li>
+                            <li>Оптимизация производительности веб-приложений</li>
+                            <li>Консультации по современным фронтенд-технологиям</li>
+                        </ul>
+                        
+                        <p>Все наши проекты создаются с использованием современных стандартов и лучших практик веб-разработки.</p>
+                    </div>
+                `
+            },
+            blog: {
+                title: "Наш блог",
+                content: `
+                    <h2>Блог</h2>
+                    <div class="content-text">
+                        <p>Здесь мы делимся полезными материалами о веб-разработке:</p>
+                        
+                        <div style="margin-top: 20px;">
+                            <h3>Статьи</h3>
+                            <div style="margin: 15px 0; padding: 15px; border-left: 4px solid #2575fc; background-color: #f9faff;">
+                                <strong>История SPA: от AJAX до современных фреймворков</strong>
+                                <p style="margin-top: 5px; font-size: 0.9rem;">Как развивались одностраничные приложения за последние годы</p>
+                            </div>
+                            
+                            <div style="margin: 15px 0; padding: 15px; border-left: 4px solid #2575fc; background-color: #f9faff;">
+                                <strong>Преимущества и недостатки History API</strong>
+                                <p style="margin-top: 5px; font-size: 0.9rem;">Глубокий разбор возможностей History API для навигации в SPA</p>
+                            </div>
+                            
+                            <div style="margin: 15px 0; padding: 15px; border-left: 4px solid #2575fc; background-color: #f9faff;">
+                                <strong>Роутинг в одностраничных приложениях</strong>
+                                <p style="margin-top: 5px; font-size: 0.9rem;">Как правильно организовать навигацию в SPA-приложениях</p>
+                            </div>
+                        </div>
+                    </div>
+                `
+            }
+        };
+
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            const pageContent = document.getElementById('page-content');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const backBtn = document.getElementById('back-btn');
+            const forwardBtn = document.getElementById('forward-btn');
+            const historyCount = document.getElementById('history-count');
+            const currentUrl = document.getElementById('current-url');
+            
+            
+            const initialPage = window.location.hash ? window.location.hash.substring(1) : 'home';
+            
+            
+            loadPage(initialPage);
+            
+           
+            updateHistoryInfo();
+            
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const pageId = link.getAttribute('data-page');
+                    
+                    
+                    history.pushState({ pageId }, '', `#${pageId}`);
+                    
+                    
+                    loadPage(pageId);
+                    
+                   
+                    updateHistoryInfo();
+                });
+            });
+            
+            
+            backBtn.addEventListener('click', () => {
+                history.back();
+            });
+            
+            
+            forwardBtn.addEventListener('click', () => {
+                history.forward();
+            });
+            
+            window.addEventListener('popstate', (event) => {
+                
+                const pageId = event.state ? event.state.pageId : 
+                              window.location.hash ? window.location.hash.substring(1) : 'home';
+                
+                
+                loadPage(pageId);
+                
+                
+                updateHistoryInfo();
+            });
+            
+           
+            function loadPage(pageId) {
+               
+                const page = pages[pageId] || pages.home;
+                
+             
+                document.title = page.title;
+                
+             
+                pageContent.innerHTML = page.content;
+                
+              
+                navLinks.forEach(link => {
+                    if (link.getAttribute('data-page') === pageId) {
+                        link.classList.add('active');
+                    } else {
+                        link.classList.remove('active');
+                    }
+                });
+                
+                currentUrl.textContent = window.location.href;
+            }
+            
+            
+            function updateHistoryInfo() {
+                historyCount.textContent = history.length;
+            }
+        });
+    </script>
+</body>
+</html>
